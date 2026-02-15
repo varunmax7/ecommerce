@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="text-center mb-4">Shop Our Products</h1>
+
+    <!-- ✅ Product Display Section -->
+    <div id="productContainer" class="row">
+        {% for product in products %}
+        <div class="col-md-4 mb-4 product-card">
+            <div class="card shadow-lg">
+                <img src="{{ product.image }}" class="card-img-top" alt="{{ product.name }}">
+                <div class="card-body text-center">
+                    <h5 class="card-title">{{ product.name }}</h5>
+                    <p class="card-text"><strong>${{ product.price }}</strong></p>
+                    <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                        <input type="hidden" name="product_id" value="{{ product.id }}">
+                        <div class="input-group mb-3">
+                            <input type="number" name="quantity" value="1" min="1" class="form-control text-center">
+                            <button type="submit" class="btn btn-success">Add to Cart</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<pre id="debugOutput"></pre> <!-- ✅ Add this for debugging -->
+
+<script>
+document.getElementById('searchInput').addEventListener('input', function() {
+    let query = this.value.trim().toLowerCase();
+
+    fetch(`/search?q=${query}`)
+    .then(response => response.json())
+    .then(data => {
+        // ✅ Debug: Show JSON output on screen
+        document.getElementById('debugOutput').textContent = JSON.stringify(data, null, 2);
+
+        let productContainer = document.getElementById('productContainer');
+        productContainer.innerHTML = ''; // Clear previous products
+
+        if (data.length === 0) {
+            productContainer.innerHTML = '<p class="text-center">No products found</p>';
+        } else {
+            data.forEach(product => {
+                let productHTML = `
+                    <div class="col-md-4 mb-4 product-card">
+                        <div class="card shadow-lg">
+                            <img src="${product.image}" class="card-img-top" alt="${product.name}">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">${product.name}</h5>
+                                <p class="card-text"><strong>$${product.price}</strong></p>
+                                <form action="/add_to_cart/${product.id}" method="POST">
+                                    <input type="hidden" name="product_id" value="${product.id}">
+                                    <div class="input-group mb-3">
+                                        <input type="number" name="quantity" value="1" min="1" class="form-control text-center">
+                                        <button type="submit" class="btn btn-success">Add to Cart</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                productContainer.innerHTML += productHTML;
+            });
+        }
+    })
+    .catch(error => console.error('Error fetching search results:', error));
+});
+</script>
+
+
+{% endblock %}

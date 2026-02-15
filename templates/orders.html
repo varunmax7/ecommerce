@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Thank You for Your Order!</h2>
+<p>Your order has been successfully placed. You will receive a confirmation email shortly.</p>
+
+<h3>Order Details</h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in cart %}
+        <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ "%.2f"|format(item.price) }}</td>
+            <td>${{ "%.2f"|format(item.price * item.quantity) }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h4>Total Amount: ${{ "%.2f"|format(total_amount) }}</h4>
+
+<a href="{{ url_for('index') }}" class="btn btn-primary">Continue Shopping</a>
+{% endblock %}
